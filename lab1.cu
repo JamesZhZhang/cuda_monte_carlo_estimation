@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
 	std::string str;
 	int choice;
 
-	std::cout << "ECE 695 - Lab 1 \n";
+	std::cout << "CPEN 411 - Cuda Assignment \n";
 	std::cout << "Select application: \n";
 	std::cout << "  1 - CPU SAXPY \n";
 	std::cout << "  2 - GPU SAXPY \n";

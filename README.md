@@ -1,5 +1,7 @@
-# ECE 411 CUDA Assignment
+# CPEN 411 CUDA Assignment
 
-Name: FILL_IN
+Before submitting replace LastName, FirstName, StudentNumber below with your last name, first name and UBC student number. If you do not have a partner only modify these for Partner1. If working with a partner only one partner should submit their code.
 
-Student number: FILL_IN
+Partner1: LastName, FirstName, StudentNumber
+
+Partner2: LastName, FirstName, StudentNumber
