@@ -147,7 +147,7 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 	uint64_t totalHitCount = 0;
 	for (uint16_t i = 0; i < generateThreadCount; ++i) {
 		#ifndef DEBUG_PRINT_DISABLE
-			str = std::to_string(pSums[i]);
+			std::string str = std::to_string(pSums[i]);
 			std::cout << str << std::flush;
 		#endif
 
