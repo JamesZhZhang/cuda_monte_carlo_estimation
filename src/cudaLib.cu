@@ -1,6 +1,5 @@
 
 #include "cudaLib.cuh"
-#include "cpuLib.h"
 
 inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort)
 {
@@ -26,7 +25,7 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::random_device rd;
 	std::mt19937 gen(rd());
-	std::uniform_real_distribution<float> dis(0.0f, 10.0f);
+	std::uniform_real_distribution<float> dis(0.0f, 10.0f); //Because distribution range isn't defined anywhere we statically define 0-10
 
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
@@ -38,7 +37,7 @@ int runGpuSaxpy(int vectorSize) {
 	}
 	scale = dis(gen);
 
-	// Create memory
+	//Create memory
 	int size_bytes = vectorSize * sizeof(float);
 	cudaMalloc((void**)&x_d, size_bytes);
 	cudaMemcpy(x_d, x.data(), size_bytes, cudaMemcpyHostToDevice);
@@ -50,10 +49,10 @@ int runGpuSaxpy(int vectorSize) {
 	saxpy_gpu<<<gridSize, blockSize>>>(x_d, y_d, scale, vectorSize);
 
 	// Debugging - TO REMOVE LATER
-	std::vector<float> y_result(vectorSize);
-	cudaMemcpy(y_result.data(), y_d, size_bytes, cudaMemcpyDeviceToHost);
-	int errorCount = verifyVector(x.data(), y.data(), y_result.data(), scale, vectorSize);
-    std::cout << "Error count: " << errorCount << "\n";
+	//std::vector<float> y_result(vectorSize);
+	//cudaMemcpy(y_result.data(), y_d, size_bytes, cudaMemcpyDeviceToHost);
+	//int errorCount = verifyVector(x.data(), y.data(), y_result.data(), scale, vectorSize);
+    //std::cout << "Error count: " << errorCount << "\n";
 
 	//Free memory
 	cudaFree(x_d);
@@ -76,7 +75,24 @@ int runGpuSaxpy(int vectorSize) {
 
 __global__
 void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
-	//	Insert code here
+	int threadId = blockIdx.x * blockDim.x + threadIdx.x;
+	if (threadId < pSumSize) {
+		uint64_t count = 0;
+		for (int i = 0; i < sampleSize; ++i) {
+			// Setup RNG - taken from assignment PDF
+			curandState_t rng;
+			curand_init(clock64(), threadId, 0, &rng);
+
+			float x_d = curand_uniform(&rng);
+			float y_d = curand_uniform(&rng);
+
+			//Point distance check
+			if ( int(x_d * x_d + y_d * y_d) == 0 ) {
+				++count;
+			}
+		}
+		pSums[threadId] = count;
+	}
 }
 
 __global__ 
@@ -115,8 +131,24 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 	
 	double approxPi = 0;
 
-	//      Insert code here
-	std::cout << "Sneaky, you are ...\n";
-	std::cout << "Compute pi, you must!\n";
+	std::vector<uint64_t> pSums(generateThreadCount);
+	uint64_t * pSums_d;
+	
+	cudaMalloc((void**)&pSums_d, generateThreadCount * sizeof(uint64_t));
+	cudaMemcpy(pSums_d, pSums.data(), generateThreadCount * sizeof(uint64_t), cudaMemcpyHostToDevice);
+
+	int blockSize = 256; // because lab1.cuh is not included, it is assumed we define blockSize here
+	int gridSize = (generateThreadCount + blockSize - 1) / blockSize;
+	generatePoints<<<gridSize, blockSize>>>(pSums_d, generateThreadCount, sampleSize);
+
+	cudaMemcpy(pSums.data(), pSums_d, generateThreadCount * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+
+	uint64_t totalHitCount = 0;
+	for (uint16_t i = 0; i < generateThreadCount; ++i) {
+		totalHitCount += pSums[i];
+	}
+
+	approxPi = 4.0 * ((double)totalHitCount / sampleSize) / generateThreadCount;
+
 	return approxPi;
 }
