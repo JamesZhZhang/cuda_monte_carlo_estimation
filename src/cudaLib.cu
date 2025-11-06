@@ -24,14 +24,17 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::cout << "Hello GPU Saxpy!\n";
 
+	//Seed random
 	std::random_device rd;
 	std::mt19937 gen(rd());
 	std::uniform_real_distribution<float> dis(0.0f, 10.0f); //Because distribution range isn't defined anywhere we statically define 0-10
 
+	//Declare vectors
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
 	float *x_d, *y_d, scale;
 
+	//Fill vectors
 	for (int i = 0; i < vectorSize; ++i) {
 		x[i] = dis(gen);
 		y[i] = dis(gen);
@@ -76,6 +79,7 @@ int runGpuSaxpy(int vectorSize) {
 
 __global__
 void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
+	//Get thread index
 	int threadId = blockIdx.x * blockDim.x + threadIdx.x;
 	if (threadId < pSumSize) {
 		uint64_t count = 0;
@@ -84,6 +88,7 @@ void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
 		curandState_t rng;
 		curand_init(clock64(), threadId, 0, &rng);
 
+		//Generate points and count hits
 		for (int i = 0; i < sampleSize; ++i) {
 
 			float x_d = curand_uniform(&rng);
@@ -134,9 +139,11 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 	
 	double approxPi = 0;
 
+	//Declare vector
 	std::vector<uint64_t> pSums(generateThreadCount);
 	uint64_t * pSums_d;
 	
+	//Create memory
 	cudaMalloc((void**)&pSums_d, generateThreadCount * sizeof(uint64_t));
 	cudaMemcpy(pSums_d, pSums.data(), generateThreadCount * sizeof(uint64_t), cudaMemcpyHostToDevice);
 
@@ -146,11 +153,13 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 
 	cudaMemcpy(pSums.data(), pSums_d, generateThreadCount * sizeof(uint64_t), cudaMemcpyDeviceToHost);
 
+	//Sum all hits
 	uint64_t totalHitCount = 0;
 	for (uint16_t i = 0; i < generateThreadCount; ++i) {
 		totalHitCount += pSums[i];
 	}
 
+	//Calculate Pi
 	approxPi = 4.0 * ((double)totalHitCount / sampleSize) / generateThreadCount;
 
 	return approxPi;
