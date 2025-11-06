@@ -19,11 +19,11 @@
 	#define VECTOR_SIZE (1 << 15) // git changes because I commit different values for testing, but this is the original value
 
 	#define MC_SAMPLE_SIZE		1e6
-	#define MC_ITER_COUNT		128
+	#define MC_ITER_COUNT		32
 
 	#define WARP_SIZE			32
 	#define SAMPLE_SIZE			MC_SAMPLE_SIZE
-	#define GENERATE_BLOCKS		2048
+	#define GENERATE_BLOCKS		1024
 	#define REDUCE_SIZE			32
 	#define REDUCE_BLOCKS		(GENERATE_BLOCKS / REDUCE_SIZE)
 
