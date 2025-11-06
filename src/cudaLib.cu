@@ -1,6 +1,6 @@
 
 #include "cudaLib.cuh"
-#include "cpuLib.cuh"
+#include "cpuLib.h"
 
 inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort)
 {
