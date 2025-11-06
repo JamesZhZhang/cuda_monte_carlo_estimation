@@ -44,7 +44,7 @@ int runGpuSaxpy(int vectorSize) {
 		y[i] = dis(gen);
 	}
 
-	saxpy_gpu<<<GENERATE_BLOCKS, WARP_SIZE>>>(x.data(), y.data(), dis(gen), vectorSize);
+	saxpy_gpu(x.data(), y.data(), dis(gen), vectorSize);
 
 	return 0;
 }
