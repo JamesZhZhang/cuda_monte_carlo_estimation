@@ -147,7 +147,7 @@ CMAKE_GENERATOR_PLATFORM:INTERNAL=
 CMAKE_GENERATOR_TOOLSET:INTERNAL=
 //Source directory with the top level CMakeLists.txt file for this
 // project
-CMAKE_HOME_DIRECTORY:INTERNAL=/ubc/ece/home/ugrads/j/jz221/a3-cuda-programming-JamesZhECE
+CMAKE_HOME_DIRECTORY:INTERNAL=/content/a3-cuda-programming-JamesZhECE
 //ADVANCED property for variable: CMAKE_LINKER
 CMAKE_LINKER-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_MAKE_PROGRAM
