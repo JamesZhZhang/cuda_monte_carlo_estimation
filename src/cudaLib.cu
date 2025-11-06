@@ -29,7 +29,8 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
-	float *x_d, *y_d;
+	std::vector<float> x_d(vectorSize);
+    std::vector<float> y_d(vectorSize);
 
 	for (int i = 0; i < vectorSize; ++i) {
 		x[i] = dis(gen);
@@ -39,11 +40,11 @@ int runGpuSaxpy(int vectorSize) {
 	// Create memory
 	int size_bytes = vectorSize * sizeof(float);
 	cudaMalloc((void**)&x_d, size_bytes);
-	cudaMemcpy(x_d, x.data(), size_bytes, cudaMemcpyHostToDevice);
+	cudaMemcpy(x_d.data(), x.data(), size_bytes, cudaMemcpyHostToDevice);
 	cudaMalloc((void**)&y_d, size_bytes);
-	cudaMemcpy(y_d, y.data(), size_bytes, cudaMemcpyHostToDevice);
+	cudaMemcpy(y_d.data(), y.data(), size_bytes, cudaMemcpyHostToDevice);
 
-	saxpy_gpu<<<1024, 256>>>(x_d, y_d, dis(gen), vectorSize);
+	saxpy_gpu<<<1024, 256>>>(x_d.data(), y_d.data(), dis(gen), vectorSize);
 
 	//Free memory
 	cudaFree(x_d);
