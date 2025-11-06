@@ -76,6 +76,7 @@ int runGpuSaxpy(int vectorSize) {
 __global__
 void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
 	int threadId = blockIdx.x * blockDim.x + threadIdx.x;
+	std::cout << "Thread ID: " << threadId << "\n";
 	if (threadId < pSumSize) {
 		uint64_t count = 0;
 		for (int i = 0; i < sampleSize; ++i) {
