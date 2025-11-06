@@ -12,16 +12,39 @@ inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort)
 
 __global__ 
 void saxpy_gpu (float* x, float* y, float scale, int size) {
-	//	Insert GPU SAXPY kernel code here
+	int size_bytes = size * sizeof(float);
+	float *x_d, *y_d;
+
+	//Transfer x and y to device memory
+	cudaMalloc((void**)&x_d, size_bytes);
+	cudaMemcpy(x_d, x, size_bytes, cudaMemcpyHostToDevice);
+	cudaMalloc((void**)&y_d, size_bytes);
+	cudaMemcpy(y_d, y, size_bytes, cudaMemcpyHostToDevice);
+
+	//Get thread index
+	int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+	//Vectorized saxpy
+	if(idx<size) y[idx] = scale * x[idx] + y[idx];
 }
 
 int runGpuSaxpy(int vectorSize) {
 
 	std::cout << "Hello GPU Saxpy!\n";
 
-	//	Insert code here
-	std::cout << "Lazy, you are!\n";
-	std::cout << "Write code, you must\n";
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_real_distribution<float> dis(0.0f, 1.0f);
+
+	std::vector<float> x(vectorSize);
+    std::vector<float> y(vectorSize);
+
+	for (int i = 0; i < vectorSize; ++i) {
+		x[i] = dis(gen);
+		y[i] = dis(gen);
+	}
+
+	saxpy_gpu<<<GENERATE_BLOCKS, WARP_SIZE>>>(x.data(), y.data(), dis(gen), vectorSize);
 
 	return 0;
 }
