@@ -16,7 +16,7 @@
 
 	// #define DEBUG_PRINT_DISABLE
 	
-	#define VECTOR_SIZE (1 <<19)
+	#define VECTOR_SIZE (1 << 19)
 
 	#define MC_SAMPLE_SIZE		1e6
 	#define MC_ITER_COUNT		32

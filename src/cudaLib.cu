@@ -45,7 +45,9 @@ int runGpuSaxpy(int vectorSize) {
 	cudaMalloc((void**)&y_d, size_bytes);
 	cudaMemcpy(y_d, y.data(), size_bytes, cudaMemcpyHostToDevice);
 
-	saxpy_gpu<<<1024, 256>>>(x_d, y_d, scale, vectorSize);
+	int blockSize = 256; // because lab1.cuh is not included, it is assumed we define blockSize here
+	int gridSize = (vectorSize + blockSize - 1) / blockSize;
+	saxpy_gpu<<<gridSize, blockSize>>>(x_d, y_d, scale, vectorSize);
 
 	// Debugging - TO REMOVE LATER
 	std::vector<float> y_result(vectorSize);
