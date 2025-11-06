@@ -26,7 +26,7 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::random_device rd;
 	std::mt19937 gen(rd());
-	std::uniform_real_distribution<float> dis(0.0f, 1000.0f);
+	std::uniform_real_distribution<float> dis(0.0f, 10.0f);
 
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
