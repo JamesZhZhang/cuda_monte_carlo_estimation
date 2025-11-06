@@ -79,10 +79,12 @@ void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
 	int threadId = blockIdx.x * blockDim.x + threadIdx.x;
 	if (threadId < pSumSize) {
 		uint64_t count = 0;
+
+		// Setup RNG - taken from assignment PDF
+		curandState_t rng;
+		curand_init(clock64(), threadId, 0, &rng);
+
 		for (int i = 0; i < sampleSize; ++i) {
-			// Setup RNG - taken from assignment PDF
-			curandState_t rng;
-			curand_init(clock64(), threadId, 0, &rng);
 
 			float x_d = curand_uniform(&rng);
 			float y_d = curand_uniform(&rng);
@@ -146,11 +148,6 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 
 	uint64_t totalHitCount = 0;
 	for (uint16_t i = 0; i < generateThreadCount; ++i) {
-		#ifndef DEBUG_PRINT_DISABLE
-			std::string str = std::to_string(pSums[i]);
-			std::cout << str << std::flush;
-		#endif
-
 		totalHitCount += pSums[i];
 	}
 
