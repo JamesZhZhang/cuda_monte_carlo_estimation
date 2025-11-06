@@ -1,5 +1,6 @@
 
 #include "cudaLib.cuh"
+#include "cpulib.h"
 
 inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort)
 {
@@ -29,12 +30,13 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
-	float *x_d, *y_d;
+	float *x_d, *y_d, scale;
 
 	for (int i = 0; i < vectorSize; ++i) {
 		x[i] = dis(gen);
 		y[i] = dis(gen);
 	}
+	scale = dis(gen);
 
 	// Create memory
 	int size_bytes = vectorSize * sizeof(float);
@@ -43,11 +45,14 @@ int runGpuSaxpy(int vectorSize) {
 	cudaMalloc((void**)&y_d, size_bytes);
 	cudaMemcpy(y_d, y.data(), size_bytes, cudaMemcpyHostToDevice);
 
-	saxpy_gpu<<<1024, 256>>>(x_d, y_d, dis(gen), vectorSize);
+	saxpy_gpu<<<1024, 256>>>(x_d, y_d, scale, vectorSize);
 
 	//Free memory
 	cudaFree(x_d);
 	cudaFree(y_d);
+
+	int errorCount = verifyVector(x.data(), y.data(), y_d, scale, vectorSize);
+	std::cout << "Error count: " << errorCount << "\n";
 
 	return 0;
 }
