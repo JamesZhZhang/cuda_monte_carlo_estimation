@@ -12,15 +12,6 @@ inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort)
 
 __global__ 
 void saxpy_gpu (float* x, float* y, float scale, int size) {
-	int size_bytes = size * sizeof(float);
-	float *x_d, *y_d;
-
-	//Transfer x and y to device memory
-	cudaMalloc((void**)&x_d, size_bytes);
-	cudaMemcpy(x_d, x, size_bytes, cudaMemcpyHostToDevice);
-	cudaMalloc((void**)&y_d, size_bytes);
-	cudaMemcpy(y_d, y, size_bytes, cudaMemcpyHostToDevice);
-
 	//Get thread index
 	int idx = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -38,13 +29,26 @@ int runGpuSaxpy(int vectorSize) {
 
 	std::vector<float> x(vectorSize);
     std::vector<float> y(vectorSize);
+	std::vector<float> x_d(vectorSize);
+    std::vector<float> y_d(vectorSize);
 
 	for (int i = 0; i < vectorSize; ++i) {
 		x[i] = dis(gen);
 		y[i] = dis(gen);
 	}
 
-	saxpy_gpu<<<1024, 256>>>(x.data(), y.data(), dis(gen), vectorSize);
+	// Create memory
+	int size_bytes = vectorSize * sizeof(float);
+	cudaMalloc((void**)&x_d, size_bytes);
+	cudaMemcpy(x_d.data(), x.data(), size_bytes, cudaMemcpyHostToDevice);
+	cudaMalloc((void**)&y_d, size_bytes);
+	cudaMemcpy(y_d.data(), y.data(), size_bytes, cudaMemcpyHostToDevice);
+
+	saxpy_gpu<<<1024, 256>>>(x_d.data(), y_d.data(), dis(gen), vectorSize);
+
+	//Free memory
+	cudaFree(x_d);
+	cudaFree(y_d);
 
 	return 0;
 }
