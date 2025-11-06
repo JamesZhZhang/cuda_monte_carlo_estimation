@@ -77,7 +77,6 @@ int runGpuSaxpy(int vectorSize) {
 __global__
 void generatePoints (uint64_t * pSums, uint64_t pSumSize, uint64_t sampleSize) {
 	int threadId = blockIdx.x * blockDim.x + threadIdx.x;
-	dbprintf("Thread ID: %d\n", threadId);
 	if (threadId < pSumSize) {
 		uint64_t count = 0;
 		for (int i = 0; i < sampleSize; ++i) {
@@ -147,6 +146,11 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 
 	uint64_t totalHitCount = 0;
 	for (uint16_t i = 0; i < generateThreadCount; ++i) {
+		#ifndef DEBUG_PRINT_DISABLE
+			str = std::to_string(pSums[i]);
+			std::cout << str << std::flush;
+		#endif
+
 		totalHitCount += pSums[i];
 	}
 
