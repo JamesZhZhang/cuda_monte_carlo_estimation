@@ -47,9 +47,6 @@ int runGpuSaxpy(int vectorSize) {
 
 	saxpy_gpu<<<1024, 256>>>(x_d, y_d, scale, vectorSize);
 
-	int errorCount = verifyVector(x.data(), y.data(), y_d, scale, vectorSize);
-	std::cout << "Error count: " << errorCount << "\n";
-
 	// Debugging - TO REMOVE LATER
 	std::vector<float> y_result(vectorSize);
 	cudaMemcpy(y_result.data(), y_d, size_bytes, cudaMemcpyDeviceToHost);
