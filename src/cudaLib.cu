@@ -147,7 +147,7 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 	cudaMalloc((void**)&pSums_d, generateThreadCount * sizeof(uint64_t));
 	cudaMemcpy(pSums_d, pSums.data(), generateThreadCount * sizeof(uint64_t), cudaMemcpyHostToDevice);
 
-	int blockSize = 256; // because lab1.cuh is not included, it is assumed we define blockSize here
+	int blockSize = 1024; // because lab1.cuh is not included, it is assumed we define blockSize here
 	int gridSize = (generateThreadCount + blockSize - 1) / blockSize;
 	generatePoints<<<gridSize, blockSize>>>(pSums_d, generateThreadCount, sampleSize);
 
