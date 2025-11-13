@@ -51,6 +51,7 @@ int runGpuSaxpy(int vectorSize) {
 	int blockSize = 256; // because lab1.cuh is not included, it is assumed we define blockSize here
 	int gridSize = (vectorSize + blockSize - 1) / blockSize;
 	saxpy_gpu<<<gridSize, blockSize>>>(x_d, y_d, scale, vectorSize);
+	cudaDeviceSynchronize();
 
 	// Debugging - TO REMOVE LATER
 	//std::vector<float> y_result(vectorSize);
@@ -150,6 +151,7 @@ double estimatePi(uint64_t generateThreadCount, uint64_t sampleSize,
 	int blockSize = 1024; // because lab1.cuh is not included, it is assumed we define blockSize here
 	int gridSize = (generateThreadCount + blockSize - 1) / blockSize;
 	generatePoints<<<gridSize, blockSize>>>(pSums_d, generateThreadCount, sampleSize);
+	cudaDeviceSynchronize();
 
 	cudaMemcpy(pSums.data(), pSums_d, generateThreadCount * sizeof(uint64_t), cudaMemcpyDeviceToHost);
 
